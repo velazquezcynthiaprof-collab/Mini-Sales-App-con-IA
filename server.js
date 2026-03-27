@@ -1,12 +1,26 @@
 const express = require("express");
 const sqlite3 = require("sqlite3").verbose();
+const path = require("path");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
-const db = new sqlite3.Database("./sales.db");
+const dbPath = path.join(__dirname, "sales.db");
+console.log(`[DB] Resolving SQLite path: ${dbPath}`);
+
+const db = new sqlite3.Database(
+  dbPath,
+  sqlite3.OPEN_READWRITE | sqlite3.OPEN_CREATE,
+  (err) => {
+    if (err) {
+      console.error("[DB] Failed to open database:", err.message);
+      return;
+    }
+    console.log("[DB] SQLite database opened successfully");
+  }
+);
 
 db.serialize(() => {
   db.run(`
@@ -17,19 +31,31 @@ db.serialize(() => {
       amount REAL NOT NULL,
       score INTEGER
     )
-  `);
+  `, (err) => {
+    if (err) {
+      console.error("[DB] Failed to initialize schema:", err.message);
+      return;
+    }
+    console.log("[DB] Schema ready");
+  });
 });
 
 app.get("/sales", (req, res) => {
+  console.log("HIT /sales");
   db.all("SELECT * FROM sales ORDER BY id ASC", [], (err, rows) => {
     if (err) {
-      return res.status(500).json({ error: "Failed to fetch sales" });
+      console.error("[GET /sales] SQLite error:", err.message);
+      return res.status(500).json({
+        error: "Failed to fetch sales",
+        details: err.message
+      });
     }
     res.json(rows);
   });
 });
 
 app.post("/sales", (req, res) => {
+  console.log("HIT /sales");
   const { customer, product, amount } = req.body;
 
   if (
@@ -49,7 +75,11 @@ app.post("/sales", (req, res) => {
     [customer.trim(), product.trim(), amount],
     function (err) {
       if (err) {
-        return res.status(500).json({ error: "Failed to create sale" });
+        console.error("[POST /sales] SQLite error:", err.message);
+        return res.status(500).json({
+          error: "Failed to create sale",
+          details: err.message
+        });
       }
       res.status(201).json({
         id: this.lastID,
@@ -63,6 +93,7 @@ app.post("/sales", (req, res) => {
 });
 
 app.post("/sales/:id/evaluate", (req, res) => {
+  console.log(`HIT /sales/${req.params.id}/evaluate`);
   const id = Number(req.params.id);
   const { score } = req.body;
 
@@ -76,7 +107,11 @@ app.post("/sales/:id/evaluate", (req, res) => {
 
   db.run("UPDATE sales SET score = ? WHERE id = ?", [score, id], function (err) {
     if (err) {
-      return res.status(500).json({ error: "Failed to evaluate sale" });
+      console.error("[POST /sales/:id/evaluate] SQLite error:", err.message);
+      return res.status(500).json({
+        error: "Failed to evaluate sale",
+        details: err.message
+      });
     }
     if (this.changes === 0) {
       return res.status(404).json({ error: "Sale not found" });
