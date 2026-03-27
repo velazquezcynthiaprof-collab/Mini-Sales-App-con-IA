@@ -1,7 +1,7 @@
 services:
   backend:
     build:
-      context: .
+      context: ./backend
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
@@ -9,7 +9,7 @@ services:
       - PORT=3000
     volumes:
       # Persist SQLite database on host
-      - ./sales.db:/app/sales.db
+      - ./backend/sales.db:/app/sales.db
 
   frontend:
     build:

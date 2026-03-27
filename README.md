@@ -20,11 +20,13 @@ A minimal full-stack web app to manage sales: create a sale, view all sales, and
 
 ```
 .
-├─ server.js                 # Express API + SQLite access
-├─ package.json              # Backend dependencies/scripts
-├─ sales.db                  # SQLite database file (persisted)
-├─ Dockerfile                # Backend container
+├─ package.json              # Root workspace + unified dev command
 ├─ docker-compose.yml        # Runs backend + frontend together
+├─ backend/                  # Express API + SQLite
+│  ├─ server.js
+│  ├─ package.json
+│  ├─ Dockerfile
+│  └─ sales.db               # SQLite database file (persisted)
 └─ frontend/                 # Next.js app (UI + API proxy routes)
    ├─ app/
    │  ├─ page.js             # Main UI
@@ -50,34 +52,37 @@ Open:
 
 ### Data persistence
 
-The backend uses SQLite and stores data in `sales.db`. Docker Compose mounts it into the backend container, so data persists between runs.
+The backend uses SQLite and stores data in `backend/sales.db`. Docker Compose mounts it into the backend container, so data persists between runs.
 
 ## Run locally (without Docker)
 
 Prerequisite: Node.js 18+ (Node 20 recommended).
 
-### 1) Start backend (port 3000)
-
 From the project root:
 
 ```bash
 npm install
-npm start
-```
-
-Backend will run at `http://localhost:3000`.
-
-### 2) Start frontend (port 3001)
-
-In a new terminal:
-
-```bash
-cd frontend
-npm install
 npm run dev
 ```
 
-Open `http://localhost:3001`.
+This single command starts both apps concurrently:
+
+- **Backend**: `http://localhost:3000`
+- **Frontend**: `http://localhost:3001`
+
+### Run services independently (optional)
+
+Backend only:
+
+```bash
+npm run dev --prefix backend
+```
+
+Frontend only:
+
+```bash
+npm run dev --prefix frontend
+```
 
 ## API endpoints (backend)
 

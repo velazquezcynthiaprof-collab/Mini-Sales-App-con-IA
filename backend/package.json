@@ -1,0 +1,14 @@
+{
+  "name": "mini-sales-app-backend",
+  "version": "1.0.0",
+  "description": "Simple Express + SQLite backend for sales app",
+  "main": "server.js",
+  "scripts": {
+    "dev": "node server.js",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "sqlite3": "^5.1.7"
+  }
+}
