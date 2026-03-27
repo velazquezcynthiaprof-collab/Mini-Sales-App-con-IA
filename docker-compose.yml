@@ -1,0 +1,25 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    ports:
+      - "3000:3000"
+    environment:
+      - PORT=3000
+    volumes:
+      # Persist SQLite database on host
+      - ./sales.db:/app/sales.db
+
+  frontend:
+    build:
+      context: ./frontend
+      dockerfile: Dockerfile
+    ports:
+      - "3001:3001"
+    environment:
+      # Next.js API proxy routes will use this
+      - BACKEND_URL=http://backend:3000
+    depends_on:
+      - backend
+
