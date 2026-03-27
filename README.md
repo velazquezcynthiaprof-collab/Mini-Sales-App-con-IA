@@ -5,10 +5,10 @@ A minimal full-stack web app to manage sales: create a sale, view all sales, and
 
 ## Tech stack
 
-- **Backend**: Node.js + Express
-- **Frontend**: Next.js (App Router)
+- **Backend**: Node.js + Express (`server.js` at project root)
+- **Frontend**: Next.js (App Router) in `/frontend`
 - **Database**: SQLite (file-based)
-- **Runtime**: Docker Compose (recommended)
+- **Runtime**: Docker Compose
 
 ## Features
 
@@ -20,39 +20,31 @@ A minimal full-stack web app to manage sales: create a sale, view all sales, and
 
 ```
 .
-├─ package.json              # Root workspace + unified dev command
+├─ package.json              # Backend dependencies + local dev script
+├─ server.js                 # Express API + SQLite
 ├─ docker-compose.yml        # Runs backend + frontend together
-├─ backend/                  # Express API + SQLite
-│  ├─ server.js
-│  ├─ package.json
-│  ├─ Dockerfile
-│  └─ sales.db               # SQLite database file (persisted)
+├─ Dockerfile                # Backend image
+├─ data/                     # SQLite file lives here (created at runtime)
 └─ frontend/                 # Next.js app (UI + API proxy routes)
    ├─ app/
    │  ├─ page.js             # Main UI
    │  └─ api/                # Proxy routes to backend
-   ├─ Dockerfile             # Frontend container
+   ├─ Dockerfile             # Frontend image
    └─ package.json
 ```
 
-## Run with Docker (recommended)
-
-Prerequisite: Docker Desktop (Windows/macOS) or Docker Engine (Linux).
-
-From the project root:
+## How to run the project
 
 ```bash
-docker compose up --build
+docker compose up
 ```
 
-Open:
+- **Frontend**: http://localhost:3001
+- **Backend**: http://localhost:3000
 
-- **Frontend**: `http://localhost:3001`
-- **Backend**: `http://localhost:3000`
+## Data persistence
 
-### Data persistence
-
-The backend uses SQLite and stores data in `backend/sales.db`. Docker Compose mounts it into the backend container, so data persists between runs.
+SQLite stores data in `data/sales.db`. The `data/` directory is bind-mounted into the backend container so it survives container restarts.
 
 ## Run locally (without Docker)
 
@@ -65,8 +57,6 @@ npm install
 npm run dev
 ```
 
-This single command starts both apps concurrently:
-
 - **Backend**: `http://localhost:3000`
 - **Frontend**: `http://localhost:3001`
 
@@ -75,7 +65,7 @@ This single command starts both apps concurrently:
 Backend only:
 
 ```bash
-npm run dev --prefix backend
+npm start
 ```
 
 Frontend only:
@@ -107,4 +97,3 @@ Base URL: `http://localhost:3000`
 - **No ORM**: backend uses `sqlite3` directly for straightforward SQL operations.
 - **Proxy pattern in frontend**: the UI calls Next.js API routes (e.g. `/api/sales`) which proxy to the backend. This keeps the browser-side code simple and avoids CORS issues in development and Docker.
 - **Minimal state management**: React `useState` + reload after mutations to keep behavior predictable and easy to review.
-

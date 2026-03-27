@@ -1,15 +1,16 @@
 services:
   backend:
     build:
-      context: ./backend
+      context: .
       dockerfile: Dockerfile
     ports:
       - "3000:3000"
     environment:
       - PORT=3000
+    command: node --watch server.js
     volumes:
-      # Persist SQLite database on host
-      - ./backend/sales.db:/app/sales.db
+      - ./server.js:/app/server.js
+      - ./data:/app/data
 
   frontend:
     build:
@@ -18,8 +19,11 @@ services:
     ports:
       - "3001:3001"
     environment:
-      # Next.js API proxy routes will use this
       - BACKEND_URL=http://backend:3000
+      - WATCHPACK_POLLING=true
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
+      - /app/.next
     depends_on:
       - backend
-

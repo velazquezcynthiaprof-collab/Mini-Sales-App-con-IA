@@ -1,7 +1,9 @@
 node_modules
+frontend
 npm-debug.log
-Dockerfile
-docker-compose.yml
 .git
 .env
-
+.env.*
+data
+Dockerfile
+docker-compose.yml

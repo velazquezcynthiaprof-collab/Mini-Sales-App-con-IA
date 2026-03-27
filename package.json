@@ -2,13 +2,15 @@
   "name": "mini-sales-app",
   "version": "1.0.0",
   "private": true,
-  "description": "Unified workspace for Express backend and Next.js frontend",
-  "workspaces": [
-    "backend",
-    "frontend"
-  ],
+  "description": "Express API (root) + Next.js frontend",
+  "main": "server.js",
   "scripts": {
-    "dev": "concurrently --names BACKEND,FRONTEND --prefix-colors blue,magenta \"npm run dev --prefix backend\" \"npm run dev --prefix frontend\""
+    "dev": "concurrently --names BACKEND,FRONTEND --prefix-colors blue,magenta \"node server.js\" \"npm run dev --prefix frontend\"",
+    "start": "node server.js"
+  },
+  "dependencies": {
+    "express": "^4.21.2",
+    "sqlite3": "^5.1.7"
   },
   "devDependencies": {
     "concurrently": "^9.2.1"

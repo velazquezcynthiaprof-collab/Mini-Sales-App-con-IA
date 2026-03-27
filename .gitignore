@@ -18,8 +18,9 @@ pnpm-debug.log*
 .env.*
 
 # SQLite
-*.db
-*.db-journal
+data/*.db
+data/*.db-journal
+backend/sales.db
 
 # OS / Editor
 .DS_Store

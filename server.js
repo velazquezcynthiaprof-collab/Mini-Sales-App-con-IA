@@ -1,4 +1,5 @@
 const express = require("express");
+const fs = require("fs");
 const sqlite3 = require("sqlite3").verbose();
 const path = require("path");
 
@@ -7,7 +8,9 @@ const PORT = process.env.PORT || 3000;
 
 app.use(express.json());
 
-const dbPath = path.join(__dirname, "sales.db");
+const dataDir = path.join(__dirname, "data");
+fs.mkdirSync(dataDir, { recursive: true });
+const dbPath = path.join(dataDir, "sales.db");
 console.log(`[DB] Resolving SQLite path: ${dbPath}`);
 
 const db = new sqlite3.Database(
@@ -63,10 +66,13 @@ app.post("/sales", (req, res) => {
     customer.trim() === "" ||
     typeof product !== "string" ||
     product.trim() === "" ||
-    typeof amount !== "number"
+    typeof amount !== "number" ||
+    !Number.isFinite(amount) ||
+    amount <= 0
   ) {
     return res.status(400).json({
-      error: "customer and product must be non-empty strings, amount must be a number"
+      error:
+        "customer and product must be non-empty strings, amount must be a number greater than 0"
     });
   }
 
@@ -120,7 +126,7 @@ app.post("/sales/:id/evaluate", (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`Server running on http://localhost:${PORT}`);
+app.listen(PORT, "0.0.0.0", () => {
+  console.log(`Server running on http://0.0.0.0:${PORT}`);
 });
 

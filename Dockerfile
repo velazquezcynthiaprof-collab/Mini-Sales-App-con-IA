@@ -4,12 +4,11 @@ WORKDIR /app
 
 RUN apk add --no-cache python3 make g++
 
-COPY package*.json ./
+COPY package.json package-lock.json ./
 RUN npm ci
 
 COPY server.js ./
 
 EXPOSE 3000
 
-CMD ["npm", "start"]
-
+CMD ["node", "server.js"]
