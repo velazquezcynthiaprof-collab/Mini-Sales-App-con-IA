@@ -1,3 +1,4 @@
+
 # Mini Sales App (Full Stack)
 
 A minimal full-stack web app to manage sales: create a sale, view all sales, and evaluate sales with a score (1–5).
